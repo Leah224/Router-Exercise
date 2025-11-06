@@ -1,35 +1,42 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import NavBar from "./components/NavBar";
+import HomePage from "./pages/HomePage";
+import ContentPage from "./pages/ContentPage";
+import { celestialObjects } from "./data/celestialData"
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  // Unique categories
+  const categories = [...new Set(celestialObjects.map((obj) => obj.category))];
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <Router>
+      <NavBar />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
 
-export default App
+        {categories.map((category) => (
+          <Route
+            key={category}
+            path={`/${category}`}
+            element={
+              <div className="category-page">
+                <h2>{category.charAt(0).toUpperCase() + category.slice(1)}</h2>
+                <ul>
+                  {celestialObjects
+                    .filter((obj) => obj.category === category)
+                    .map((obj) => (
+                      <li key={obj.id}>
+                        <Link to={`/${category}/${obj.id}`}>{obj.title}</Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            }
+          />
+        ))}
+
+        <Route path="/:category/:id" element={<ContentPage />} />
+      </Routes>
+    </Router>
+  );
+}
